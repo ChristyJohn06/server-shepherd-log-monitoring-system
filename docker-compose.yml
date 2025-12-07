@@ -1,0 +1,34 @@
+version: '3.8'
+services:
+  server:
+    build: ./server
+    container_name: server_shepherd_server
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./sample_logs:/app/sample_logs
+    networks:
+      - shepherd_net
+  agent:
+    build: ./agent
+    container_name: server_shepherd_agent
+    depends_on:
+      - server
+    volumes:
+      - ./sample_logs:/logs
+    command: ["python","/app/tailer.py","--file","/logs/test.log","--server","http://server:8000"]
+    networks:
+      - shepherd_net
+  frontend:
+    build: ./frontend
+    container_name: server_shepherd_frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - server
+    networks:
+      - shepherd_net
+
+networks:
+  shepherd_net:
+    driver: bridge
